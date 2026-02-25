@@ -1,0 +1,24 @@
+name: policy_decide
+description: Evaluates a proposal against local routing policies to determine execution lane and priority.
+version: 0.1.0
+runner: python
+entrypoint: wrapper:PolicyDecide
+input_schema:
+  type: object
+  properties:
+    proposal:
+      type: object
+      description: The full proposal dictionary
+    policy_path:
+      type: string
+      description: Path to routing_policy.yaml
+output_schema:
+  type: object
+  properties:
+    decision:
+      type: string
+      enum: [SAFE, REVIEW, BLOCKED]
+    reason:
+      type: string
+    priority:
+      type: string

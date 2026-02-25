@@ -1,0 +1,27 @@
+name: exec_patch
+version: 0.1.0
+description: Applies bounded, deterministic patches to allowed files.
+type: execution
+execution:
+  runtime: python
+  handler: wrapper.ExecPatch
+  entrypoint: wrapper:ExecPatch
+paths:
+  allowed:
+    - docs/
+    - skills/exec_patch/demos/
+execution_policy:
+  fail_closed: true
+  git_clean_required: true
+inputs:
+  optional:
+    - patch_file
+    - edits
+    - test_command
+outputs:
+  required:
+    - exec_report.md
+failure_modes:
+  - PATH_VIOLATION
+  - GIT_DIRTY
+  - TEST_FAILED

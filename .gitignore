@@ -1,0 +1,40 @@
+# Heiwa Node — Portable Secure Access Layer
+
+## Dependencies
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+## Virtual environments
+venv/
+.venv/
+.venv*/
+
+## IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+## OS artifacts
+.DS_Store
+Thumbs.db
+
+## Secrets / Credentials (NEVER commit)
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+## Heiwa runtime state (generated, not committed)
+logs/
+runtime/
+*.db
+
+## Node-local state
+.heiwa_runtime.json

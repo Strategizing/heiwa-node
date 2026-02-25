@@ -1,0 +1,6 @@
+#!/bin/bash
+export HEIWA_NODE_HOME="$HOME/heiwa-node"
+export HEIWA_REPO="$HOME/heiwa-limited"
+source "$HEIWA_NODE_HOME/venv/bin/activate"
+
+python "$HEIWA_NODE_HOME/bin/cli.py" "$@"

@@ -1,0 +1,22 @@
+name: chain_runner
+version: 0.1.0
+description: Orchestrates the local execution of skills in a pull-only chain.
+type: execution
+execution:
+  runtime: python
+  handler: wrapper.ChainRunner
+  entrypoint: wrapper:ChainRunner
+paths:
+  allowed:
+    - runtime/
+    - skills/
+    - docs/
+    - policies/
+    - cli/scripts/
+outputs:
+  required:
+    - chain_result
+failure_modes:
+  - REPO_UNSAFE
+  - PROPOSAL_INVALID
+  - SKILL_EXEC_ERROR

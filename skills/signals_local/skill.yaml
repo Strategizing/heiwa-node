@@ -1,0 +1,16 @@
+name: signals_local
+version: 0.1.0
+description: Persists run outcomes to a local JSONL signal log.
+type: utility
+execution:
+  runtime: python
+  handler: wrapper.SignalsLocal
+  entrypoint: wrapper:SignalsLocal
+paths:
+  allowed:
+    - runtime/signals/
+outputs:
+  required:
+    - signal_path
+failure_modes:
+  - WRITE_ERROR

@@ -1,0 +1,18 @@
+name: repo_health_check
+version: 0.1.0
+description: Verifies repository safety by scanning for forbidden patterns, secrets, and architectural violations.
+paths:
+  allowed:
+    - ${WORKSPACE_ROOT}
+execution:
+  runtime: python
+  handler: wrapper.RepoHealthCheck
+  entrypoint: wrapper:RepoHealthCheck
+outputs:
+  required:
+    - status
+    - violations_count
+    - violations_list
+failure_modes:
+  - VIOLATION_FOUND
+  - EXECUTION_ERROR

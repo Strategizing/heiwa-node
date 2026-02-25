@@ -1,0 +1,21 @@
+name: proposal_generate
+description: Scans system state and generates proposals based on policy triggers.
+version: 0.1.0
+runner: python
+entrypoint: wrapper:ProposalGenerate
+input_schema:
+  type: object
+  properties:
+    policy_path:
+      type: string
+    state_root:
+      type: string
+output_schema:
+  type: object
+  properties:
+    generated_count:
+      type: integer
+    generated_ids:
+      type: array
+      items:
+        type: string

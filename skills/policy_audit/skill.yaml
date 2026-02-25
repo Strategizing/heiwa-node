@@ -1,0 +1,15 @@
+name: policy_audit
+description: Audits policy rejections.
+version: 0.1.0
+runner: python
+entrypoint: wrapper:PolicyAudit
+input_schema:
+  type: object
+  properties:
+    failed_dir:
+      type: string
+output_schema:
+  type: object
+  properties:
+    rejection_count:
+      type: integer

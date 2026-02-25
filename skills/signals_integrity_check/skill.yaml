@@ -1,0 +1,21 @@
+name: signals_integrity_check
+description: Validates runtime/signals/signals.jsonl format and size.
+version: 0.1.0
+runner: python
+entrypoint: wrapper:SignalsIntegrityCheck
+input_schema:
+  type: object
+  properties:
+    signals_file:
+      type: string
+output_schema:
+  type: object
+  properties:
+    valid_lines:
+      type: integer
+    invalid_lines:
+      type: integer
+    file_size_mb:
+      type: number
+    status:
+      type: string

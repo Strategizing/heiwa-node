@@ -1,0 +1,15 @@
+name: dead_queue_triage
+description: Analyzes dead queue items.
+version: 0.1.0
+runner: python
+entrypoint: wrapper:DeadQueueTriage
+input_schema:
+  type: object
+  properties:
+    dead_dir:
+      type: string
+output_schema:
+  type: object
+  properties:
+    dead_count:
+      type: integer

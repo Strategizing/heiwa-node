@@ -1,0 +1,17 @@
+name: planning
+version: 0.1.0
+description: Cognitive skill to break down vague proposals into executable plans.
+paths:
+  allowed:
+    - ${WORKSPACE_ROOT}
+execution:
+  runtime: python
+  handler: wrapper.PlanningSkill
+  entrypoint: wrapper:PlanningSkill
+outputs:
+  required:
+    - plan_content
+    - status
+failure_modes:
+  - INSUFFICIENT_CONTEXT
+  - INVALID_PROPOSAL

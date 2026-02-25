@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+import argparse
+import os
+import json
+import uuid
+import subprocess
+import sys
+from pathlib import Path
+
+HEIWA_GLOBAL_DIR = Path(os.path.expanduser("~/.heiwa"))
+IDENTITY_FILE = HEIWA_GLOBAL_DIR / "identity.json"
+
+def init_global_dir():
+    HEIWA_GLOBAL_DIR.mkdir(parents=True, exist_ok=True)
+    (HEIWA_GLOBAL_DIR / "workspace").mkdir(exist_ok=True)
+    (HEIWA_GLOBAL_DIR / "context").mkdir(exist_ok=True)
+
+def cmd_login(args):
+    """Authenticate and provision the local node identity."""
+    init_global_dir()
+    
+    if IDENTITY_FILE.exists() and not args.force:
+        with open(IDENTITY_FILE, "r") as f:
+            identity = json.load(f)
+        print(f"✅ Already logged in as: {identity.get('name', 'Unknown')} ({identity.get('role', 'node')})")
+        print(f"   UUID: {identity.get('uuid')}")
+        print("   Use --force to generate a new identity.")
+        return
+
+    name = args.name if args.name else os.environ.get("USER", "operator")
+    
+    identity = {
+        "uuid": str(uuid.uuid4()),
+        "name": name,
+        "role": "heiwa-node",
+        "capabilities": ["compute", "orchestration", "browser"]
+    }
+
+    with open(IDENTITY_FILE, "w") as f:
+        json.dump(identity, f, indent=4)
+
+    print(f"🚀 Successfully authenticated to Heiwa Enterprise.")
+    print(f"   Identity: {name} (UUID: {identity['uuid']})")
+    print(f"   Workspace anchored at: {HEIWA_GLOBAL_DIR}")
+
+def _run_subprocess(cmd):
+    """Helper to run a shell command and stream output."""
+    try:
+        subprocess.run(cmd, shell=True, check=True)
+    except subprocess.CalledProcessError as e:
+        sys.exit(e.returncode)
+
+def cmd_up(args):
+    """Start the local environment."""
+    print("🚀 [HEIWA] Starting local Orchestrator environment...")
+    
+    # We must run this from the repo root to maintain module paths
+    repo_root = Path(__file__).parent.parent.resolve()
+    
+    python_bin = "python3"
+    if (repo_root / ".venv313/bin/python").exists():
+        python_bin = str(repo_root / ".venv313/bin/python")
+    elif (repo_root / ".venv/bin/python").exists():
+        python_bin = str(repo_root / ".venv/bin/python")
+        
+    cmd = f"cd {repo_root} && {python_bin} -m fleets.hub.main"
+    _run_subprocess(cmd)
+
+def cmd_doctor(args):
+    """Run local operability checks."""
+    print("🩺 [HEIWA] Running diagnostics...")
+    repo_root = Path(__file__).parent.parent.resolve()
+    cmd = f"cd {repo_root} && python3 cli/scripts/doctor.py"
+    _run_subprocess(cmd)
+
+def cmd_deploy(args):
+    """Deploy to Railway Hub."""
+    print("�� [HEIWA] Deploying to Cloud HQ (Railway)...")
+    _run_subprocess("railway up")
+
+def main():
+    parser = argparse.ArgumentParser(description="Heiwa Enterprise CLI")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    # login
+    parser_login = subparsers.add_parser("login", help="Authenticate and provision node identity")
+    parser_login.add_argument("name", nargs="?", help="Human or Machine name for the identity")
+    parser_login.add_argument("--force", action="store_true", help="Overwrite existing identity")
+
+    # up
+    parser_up = subparsers.add_parser("up", help="Start the local Heiwa instance")
+
+    # doctor
+    parser_doctor = subparsers.add_parser("doctor", help="Run operability and dependency checks")
+
+    # deploy
+    parser_deploy = subparsers.add_parser("deploy", help="Push the current matrix to Railway")
+
+    args = parser.parse_args()
+
+    if args.command == "login":
+        cmd_login(args)
+    elif args.command == "up":
+        cmd_up(args)
+    elif args.command == "doctor":
+        cmd_doctor(args)
+    elif args.command == "deploy":
+        cmd_deploy(args)
+
+if __name__ == "__main__":
+    main()

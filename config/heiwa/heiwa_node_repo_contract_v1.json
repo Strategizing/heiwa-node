@@ -1,0 +1,37 @@
+{
+  "schema_version": "heiwa_node_repo_contract_v1",
+  "generated_by": "codex-wave1-foundation",
+  "repo_identity": {
+    "repo_name": "heiwa-node",
+    "role": "portable_secure_access_layer",
+    "phase": "prototype_to_rebuild"
+  },
+  "supported_platforms_phase1": [
+    "macos",
+    "windows_wsl",
+    "linux"
+  ],
+  "cloud_hq_integration": {
+    "target_repo": "Strategizing/heiwa-limited",
+    "connects_to_role": "autonomous_gated_cloud_hq_control_plane",
+    "tailscale_role": "private_ops_network"
+  },
+  "boundaries": {
+    "local_secrets_stay_local": true,
+    "cloud_hq_may_not_assume_devon_workstation_specific_paths": true,
+    "heiwa_node_is_optional_for_devon_workstation": true
+  },
+  "capability_surfaces": {
+    "local_wrappers": [
+      "codex",
+      "openclaw",
+      "picoclaw",
+      "ollama"
+    ],
+    "execution_policy": "capability_registry_compatible"
+  },
+  "observability": {
+    "redaction_required": true,
+    "artifact_reporting": "metadata_first"
+  }
+}

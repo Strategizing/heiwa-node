@@ -1,0 +1,19 @@
+name: node_shield_check
+version: 0.1.0
+description: Validates environment integrity (Open ports, Runtime directories).
+type: gate
+execution:
+  runtime: python
+  handler: wrapper.NodeShieldCheck
+  entrypoint: wrapper:NodeShieldCheck
+paths:
+  allowed: []
+execution_policy:
+  network_access: false
+inputs:
+  optional: []
+outputs:
+  required: []
+failure_modes:
+  - OPEN_PORTS
+  - MISSING_RUNTIME
