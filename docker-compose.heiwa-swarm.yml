@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # The Command Plane (Local Bridge)
+  heiwaclaw-master:
+    build: 
+      context: ./agents/heiwaclaw
+    container_name: heiwaclaw-master
+    environment:
+      - AGENT_NAME=HeiwaClaw-Master
+      - NODE_ID=Master-Node
+      - MODEL_PRIMARY=deepseek-coder-v2:16b
+      - MODEL_SECONDARY=qwen2.5-coder:7b
+      - PERSONALITY="The master conductor of the Heiwa Swarm. Professional, precise, and authoritative."
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID}
+      - NATS_URL=nats://host.docker.internal:4222
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: always
+
+  # The Deep Researcher (Browser/Playwright)
+  openclaw-researcher:
+    build: 
+      context: ./agents/openclaw_worker
+    container_name: openclaw-researcher
+    environment:
+      - NATS_URL=nats://host.docker.internal:4222
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: always
+
+  # The Auditor (Self-Improvement Engine)
+  heiwa-auditor:
+    image: python:3.11-slim
+    container_name: heiwa-auditor
+    working_dir: /app
+    volumes:
+      - ../heiwa-runtime:/app/heiwa-runtime
+    environment:
+      - NATS_URL=nats://host.docker.internal:4222
+      - PYTHONPATH=/app/heiwa-runtime
+    command: python3 /app/heiwa-runtime/cli/scripts/heiwa_audit.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: always

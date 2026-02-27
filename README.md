@@ -22,3 +22,15 @@
 ## Status
 
 Current folder is a prototype/scaffold. The repo is being refactored toward a contract-first portable node with a minimal trusted core.
+
+## V1 Canonical Runtime Note
+
+For Heiwa Enterprise-Functional V1, the canonical production execution path is in:
+- `/Users/dmcgregsauce/heiwa-runtime/cli/scripts/agents/worker_manager.py`
+
+This repo remains:
+- portable-node scaffolding
+- compatibility/prototyping surface
+- future packaging target for non-primary devices
+
+It is not the canonical V1 control-plane or privileged executor implementation.

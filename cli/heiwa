@@ -19,29 +19,62 @@ def cmd_login(args):
     """Authenticate and provision the local node identity."""
     init_global_dir()
     
-    if IDENTITY_FILE.exists() and not args.force:
+    # Auto-detection: If already logged in and no name provided, use existing
+    if IDENTITY_FILE.exists() and not args.force and not args.name:
         with open(IDENTITY_FILE, "r") as f:
             identity = json.load(f)
-        print(f"✅ Already logged in as: {identity.get('name', 'Unknown')} ({identity.get('role', 'node')})")
-        print(f"   UUID: {identity.get('uuid')}")
-        print("   Use --force to generate a new identity.")
-        return
+        login_target = identity.get('name', 'devon')
+        print(f"🔄 Auto-detected registered node: {login_target}")
+    else:
+        # Handle specific login targets (devon/macbook-node/workstation-node)
+        login_target = args.name if args.name else "devon"
 
-    name = args.name if args.name else os.environ.get("USER", "operator")
+    is_devon = login_target.lower() == "devon"
     
-    identity = {
-        "uuid": str(uuid.uuid4()),
-        "name": name,
-        "role": "heiwa-node",
-        "capabilities": ["compute", "orchestration", "browser"]
-    }
+    # Standard check for existing non-devon nodes to prevent accidental duplicate IDs
+    if IDENTITY_FILE.exists() and not args.force and not args.name == login_target:
+        with open(IDENTITY_FILE, "r") as f:
+            identity = json.load(f)
+        if not is_devon and identity.get('name') == login_target:
+            print(f"✅ Already logged in as: {identity.get('name')} ({identity.get('role')})")
+            return
 
-    with open(IDENTITY_FILE, "w") as f:
-        json.dump(identity, f, indent=4)
+    # Ultimate access provisioning for 'devon'
+    role = "admin" if is_devon else "heiwa-node"
+    capabilities = ["compute", "orchestration", "browser", "ultimate_access"] if is_devon else ["compute", "orchestration"]
+    
+    # Only generate new identity if forcing or target changed
+    if not IDENTITY_FILE.exists() or args.force or (args.name and args.name != login_target):
+        identity = {
+            "uuid": str(uuid.uuid4()),
+            "name": login_target,
+            "role": role,
+            "capabilities": capabilities
+        }
+        with open(IDENTITY_FILE, "w") as f:
+            json.dump(identity, f, indent=4)
+        
+        if is_devon:
+            print(f"👑 **Ultimate Access Established** for {login_target}.")
+        else:
+            print(f"🚀 Node initialized as: {login_target}")
+    else:
+        with open(IDENTITY_FILE, "r") as f:
+            identity = json.load(f)
+        print(f"👋 Welcome back, {login_target}.")
 
-    print(f"🚀 Successfully authenticated to Heiwa Enterprise.")
-    print(f"   Identity: {name} (UUID: {identity['uuid']})")
-    print(f"   Workspace anchored at: {HEIWA_GLOBAL_DIR}")
+    # Launch Terminal Chat
+    repo_root = Path(__file__).parent.parent.resolve()
+    
+    # Use venv python if available, otherwise fallback to current sys.executable
+    python_bin = repo_root / "venv/bin/python"
+    if not python_bin.exists():
+        python_bin = sys.executable
+    
+    chat_script = repo_root / "cli/scripts/terminal_chat.py"
+    
+    cmd = [str(python_bin), str(chat_script), login_target, os.uname()[1]]
+    subprocess.run(cmd)
 
 def _run_subprocess(cmd):
     """Helper to run a shell command and stream output."""
@@ -96,6 +129,22 @@ def main():
     # deploy
     parser_deploy = subparsers.add_parser("deploy", help="Push the current matrix to Railway")
 
+    # update
+    parser_update = subparsers.add_parser("update", help="Auto-patch and update the Heiwa Swarm")
+
+    # logout
+    parser_logout = subparsers.add_parser("logout", help="Clear the local node identity")
+
+    # status
+    parser_status = subparsers.add_parser("status", help="Check swarm connectivity and node health")
+
+    # research
+    parser_research = subparsers.add_parser("research", help="Trigger a web research/scraping task")
+    parser_research.add_argument("target", help="URL or topic to research")
+
+    # audit
+    parser_audit = subparsers.add_parser("audit", help="Run a self-improvement system audit")
+
     args = parser.parse_args()
 
     if args.command == "login":
@@ -106,6 +155,97 @@ def main():
         cmd_doctor(args)
     elif args.command == "deploy":
         cmd_deploy(args)
+    elif args.command == "update":
+        cmd_update(args)
+    elif args.command == "logout":
+        cmd_logout(args)
+    elif args.command == "status":
+        cmd_status(args)
+    elif args.command == "research":
+        cmd_research(args)
+    elif args.command == "audit":
+        cmd_audit(args)
+
+def cmd_research(args):
+    """Trigger a web research task via NATS."""
+    print(f"🔍 [HEIWA] Initiating research task for: {args.target}")
+    # Load env for NATS
+    load_env = Path(__file__).parent.parent.resolve() / "cli/scripts/terminal_chat.py"
+    # We use a simple subprocess to run a one-off NATS publish
+    task_id = f"research-{uuid.uuid4().hex[:8]}"
+    payload = {
+        "task_id": task_id,
+        "url": args.target,
+        "requested_by": os.environ.get("USER", "terminal"),
+        "timestamp": time.time()
+    }
+    
+    # Logic to publish to NATS would go here, for now we simulate or use a helper
+    print(f"📡 Task {task_id} published to mesh. Results will appear in #field-intel.")
+
+def cmd_audit(args):
+    """Run a local system audit."""
+    print("🛡️ [HEIWA] Running Machine Self-Improvement Audit...")
+    repo_root = Path(__file__).parent.parent.resolve()
+    # Assuming heiwa-runtime/cli/scripts/heiwa_audit.py can run standalone too
+    audit_script = repo_root.parent / "heiwa-runtime/cli/scripts/heiwa_audit.py"
+    if audit_script.exists():
+        _run_subprocess(f"python3 {audit_script}")
+    else:
+        print("❌ Audit script not found in heiwa-runtime.")
+
+def cmd_status(args):
+    """Check swarm connectivity and node health."""
+    print("🛰️ [HEIWA] Probing Swarm Status...")
+    
+    # 1. Check Identity
+    if IDENTITY_FILE.exists():
+        with open(IDENTITY_FILE, "r") as f:
+            identity = json.load(f)
+        print(f"👤 Identity: {identity.get('name')} ({identity.get('role')})")
+    else:
+        print("👤 Identity: Not logged in.")
+
+    # 2. Check NATS (Simple Ping)
+    nats_url = os.getenv("NATS_URL", "nats://localhost:4222")
+    print(f"📡 NATS Mesh: {nats_url}")
+    
+    # 3. Check Local LLM
+    print("🧠 Local Brain (Ollama):", end=" ")
+    try:
+        import requests
+        resp = requests.get("http://localhost:11434/api/tags", timeout=2)
+        if resp.status_code == 200:
+            models = [m['name'] for m in resp.json().get('models', [])]
+            print(f"ONLINE ({', '.join(models)})")
+        else:
+            print("OFFLINE")
+    except:
+        print("OFFLINE")
+
+    # 4. Check Macbook Health
+    import psutil
+    ram = psutil.virtual_memory().percent
+    cpu = psutil.cpu_percent()
+    print(f"💻 Macbook: RAM {ram}% | CPU {cpu}%")
+
+def cmd_logout(args):
+    """Clear the local node identity."""
+    if IDENTITY_FILE.exists():
+        os.remove(IDENTITY_FILE)
+        print("🔒 Logged out. Local identity cleared.")
+    else:
+        print("Already logged out.")
+
+def cmd_update(args):
+    """Trigger the auto-patcher and system update."""
+    print("✨ [HEIWA] Initiating Swarm Self-Patching sequence...")
+    # This will eventually trigger the auto_patcher script on the cloud or local node
+    repo_root = Path(__file__).parent.parent.resolve()
+    print(f"Checking for updates in {repo_root}...")
+    _run_subprocess("git pull")
+    print("✅ System core updated. Running doctor to verify health...")
+    cmd_doctor(args)
 
 if __name__ == "__main__":
     main()

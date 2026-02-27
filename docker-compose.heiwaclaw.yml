@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  # Instance 1: The Architect (Structural/Complex Logic)
+  heiwaclaw-architect:
+    build: 
+      context: ./agents/heiwaclaw
+    container_name: heiwaclaw-architect
+    environment:
+      - AGENT_NAME=HeiwaClaw-Architect
+      - NODE_ID=Architect-Node
+      - MODEL_PRIMARY=deepseek-coder-v2:16b
+      - MODEL_SECONDARY=qwen2.5-coder:7b
+      - PERSONALITY="An analytical, structural architect focused on codebase integrity and system design."
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+    restart: always
+
+  # Instance 2: The Pulse (Real-time monitoring & Alerts)
+  heiwaclaw-pulse:
+    build: 
+      context: ./agents/heiwaclaw
+    container_name: heiwaclaw-pulse
+    environment:
+      - AGENT_NAME=HeiwaClaw-Pulse
+      - NODE_ID=Pulse-Node
+      - MODEL_PRIMARY=qwen2.5-coder:7b
+      - MODEL_SECONDARY=qwen2.5-coder:7b
+      - PERSONALITY="A high-speed, alert-focused monitor that provides brief, urgent status updates."
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+    restart: always
+
+  # Instance 3: The Sentinel (Security & Policy Enforcement)
+  heiwaclaw-sentinel:
+    build: 
+      context: ./agents/heiwaclaw
+    container_name: heiwaclaw-sentinel
+    environment:
+      - AGENT_NAME=HeiwaClaw-Sentinel
+      - NODE_ID=Sentinel-Node
+      - MODEL_PRIMARY=deepseek-coder-v2:16b
+      - MODEL_SECONDARY=qwen2.5-coder:7b
+      - PERSONALITY="A security-first guardian who audits requests for safety and policy compliance."
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+    restart: always

@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # Instance 1: The Generalist (Using Qwen for fast chat)
+  localclaw-chat:
+    build: 
+      context: ./agents/localclaw
+    container_name: localclaw-chat
+    environment:
+      - AGENT_NAME=LocalClaw-Chat
+      - NODE_ID=LocalClaw-Chat-Macbook
+      - MODEL_PRIMARY=qwen2.5-coder:7b
+      - MODEL_SECONDARY=qwen2.5-coder:7b
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+    restart: always
+
+  # Instance 2: The Architect (Using DeepSeek for heavy lifting)
+  localclaw-architect:
+    build: 
+      context: ./agents/localclaw
+    container_name: localclaw-architect
+    environment:
+      - AGENT_NAME=LocalClaw-Architect
+      - NODE_ID=LocalClaw-Architect-Macbook
+      - MODEL_PRIMARY=deepseek-coder-v2:16b
+      - MODEL_SECONDARY=qwen2.5-coder:7b
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+    restart: always
+
+  # Instance 3: The Researcher
+  localclaw-researcher:
+    build: 
+      context: ./agents/localclaw
+    container_name: localclaw-researcher
+    environment:
+      - AGENT_NAME=LocalClaw-Researcher
+      - NODE_ID=LocalClaw-Researcher-Macbook
+      - MODEL_PRIMARY=deepseek-coder-v2:16b
+      - MODEL_SECONDARY=qwen2.5-coder:7b
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
+      - DISCORD_CHANNEL_ID=${DISCORD_CHANNEL_ID}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1.0'
+    restart: always
